@@ -1,0 +1,32 @@
+name: "Terraform Destroy"
+
+on:
+  workflow_dispatch:
+    
+jobs:
+  terraform:
+      name: "Destruindo Infraestrutura"
+      runs-on: ubuntu-latest
+      steps:
+        - name: "Configurando AWS Credentials"
+          uses: aws-actions/configure-aws-credentials@v5.1.0
+          with:
+            aws-region: us-east-1
+            aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }} #configurado no secrets do github
+            aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }} #configurado no secrets do github
+        
+        - name: Checkout 
+          uses: actions/checkout@v5.0.0 
+
+        - name: Instalando Terraform
+          uses: hashicorp/setup-terraform@v2.0.3  
+
+        - name: Terraform Init
+          run: terraform init -backend-config="bucket=${{ vars.AWS_BUCKET_NAME }}" -backend-config="key=${{ vars.AWS_BUCKET_FILE }}"
+          working-directory: ./terraform  # é obrigatorio informar pasta o terraform deve executar
+
+
+#-------------------- DESTROI TODA INFRAESTRTURA --------------------
+        - name: Terraform Destroy
+          run: terraform destroy --auto-approve    
+          working-directory: ./terraform 
